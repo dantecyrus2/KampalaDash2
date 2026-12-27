@@ -1,4 +1,4 @@
-
+```kotlin
 package com.example.kampaladash
 
 import android.content.Context
@@ -77,20 +77,18 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// --- PROGRESSION, SHOP & THREAD-SAFE BRIDGE ---
-
 enum class Phase3D { MENU, SHOP, PLAYING, PAUSED, GAME_OVER }
 enum class InputCmd { LANE_LEFT, LANE_RIGHT, JUMP, SLIDE, START, PAUSE, RESUME }
 
-data class ShopConfig(
-    @Volatile var lvlStamina: Int = 1,
-    @Volatile var lvlShield: Int = 1,
-    @Volatile var lvlMagnet: Int = 1,
-    @Volatile var lvlBoda: Int = 1,
-    @Volatile var lvlMult: Int = 1,
-    @Volatile var selectedSkin: Int = 0,
+class ShopConfig {
+    @Volatile var lvlStamina: Int = 1
+    @Volatile var lvlShield: Int = 1
+    @Volatile var lvlMagnet: Int = 1
+    @Volatile var lvlBoda: Int = 1
+    @Volatile var lvlMult: Int = 1
+    @Volatile var selectedSkin: Int = 0
     @Volatile var unlockedMask: Int = 1
-)
+}
 
 class HudSnapshot {
     @Volatile var phase: Phase3D = Phase3D.MENU
@@ -113,8 +111,6 @@ class HudSnapshot {
     @Volatile var eventTickHit: Int = 0
 }
 
-// --- COMPOSE UI, HUD & SHOP ---
-
 @Composable
 fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
     val context = LocalContext.current
@@ -122,15 +118,15 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
     val prefs = remember { context.getSharedPreferences("kampala3d_v2", Context.MODE_PRIVATE) }
 
     val shop = remember {
-        ShopConfig(
-            lvlStamina = prefs.getInt("u_stam", 1),
-            lvlShield = prefs.getInt("u_shld", 1),
-            lvlMagnet = prefs.getInt("u_mag", 1),
-            lvlBoda = prefs.getInt("u_boda", 1),
-            lvlMult = prefs.getInt("u_mult", 1),
-            selectedSkin = prefs.getInt("skin_sel", 0),
+        ShopConfig().apply {
+            lvlStamina = prefs.getInt("u_stam", 1)
+            lvlShield = prefs.getInt("u_shld", 1)
+            lvlMagnet = prefs.getInt("u_mag", 1)
+            lvlBoda = prefs.getInt("u_boda", 1)
+            lvlMult = prefs.getInt("u_mult", 1)
+            selectedSkin = prefs.getInt("skin_sel", 0)
             unlockedMask = prefs.getInt("skin_mask", 1)
-        )
+        }
     }
 
     val hud = remember {
@@ -262,14 +258,12 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
             }
         )
 
-        // --- PLAYING / PAUSED HUD ---
         if (phase == Phase3D.PLAYING || phase == Phase3D.PAUSED) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 10.dp)
             ) {
-                // TOP-LEFT: Multiplier + Escape Lead + Powerup Timers
                 Column(modifier = Modifier.align(Alignment.TopStart)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
@@ -313,7 +307,6 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
                     }
                 }
 
-                // TOP-CENTER: Distance Bar
                 Column(
                     modifier = Modifier.align(Alignment.TopCenter),
                     horizontalAlignment = Alignment.CenterHorizontally
@@ -337,7 +330,6 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
                     )
                 }
 
-                // TOP-RIGHT: Score + Coins + Pause
                 Row(
                     modifier = Modifier.align(Alignment.TopEnd),
                     verticalAlignment = Alignment.Top
@@ -377,7 +369,6 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
                     }
                 }
 
-                // CENTER ALERTS
                 Column(
                     modifier = Modifier
                         .align(Alignment.TopCenter)
@@ -438,7 +429,6 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
             }
         }
 
-        // --- MENU / PAUSED / GAME OVER ---
         if (phase == Phase3D.MENU || phase == Phase3D.PAUSED || phase == Phase3D.GAME_OVER) {
             Box(
                 modifier = Modifier
@@ -552,7 +542,6 @@ fun Kampala3DGameScreen(onAttachGlView: (GLSurfaceView) -> Unit) {
             }
         }
 
-        // --- UPGRADES & OUTFIT SHOP OVERLAY ---
         if (phase == Phase3D.SHOP) {
             @Suppress("UNUSED_VARIABLE")
             val refresh = shopRefreshTick
@@ -741,8 +730,6 @@ private fun UpgradeRow(
     }
 }
 
-// --- 3D WORLD DATA TYPES ---
-
 enum class ObsKind {
     BARRIER_CUTOUT, MABATI_CRATES, LAUNDRY_LINE, WHEELBARROW, TRENCH, WOODEN_BRIDGE, RAMP, BODA
 }
@@ -793,8 +780,6 @@ data class ShackBlock(
 )
 
 class Mesh3D(val vboId: Int, val vertexCount: Int)
-
-// --- OPENGL ES 2.0 3D ENGINE ---
 
 class Kampala3DRenderer(
     private val context: Context,
@@ -965,8 +950,6 @@ class Kampala3DRenderer(
         drawThugs3D()
         drawRunner3D()
     }
-
-    // --- INPUTS & PHYSICS ---
 
     private fun processInputs() {
         while (true) {
@@ -1373,8 +1356,6 @@ class Kampala3DRenderer(
         }
     }
 
-    // --- 3D SCENE DRAWING ---
-
     private fun drawSunsetBackdrop() {
         GLES20.glUniform1f(uFogDist, 999f)
         GLES20.glDepthMask(false)
@@ -1524,8 +1505,6 @@ class Kampala3DRenderer(
         }
     }
 
-    // --- 3D SHAPED PICKUPS & POWERUPS ---
-
     private fun drawCollectibles3D() {
         val spin = (worldScroll * 18f) % 360f
         collectibles.forEach { col ->
@@ -1562,8 +1541,6 @@ class Kampala3DRenderer(
             }
         }
     }
-
-    // --- IMPROVED 3D RUNNER & AGGRESSIVE THUGS ---
 
     private fun drawThugs3D() {
         val trailZ = if (bodaRideTimer > 0f) 6.5f else 0.78f + (hud.thugLead / 100f) * 3.85f
@@ -1729,8 +1706,6 @@ class Kampala3DRenderer(
         drawMesh(limbMesh, texWhite, r, g, b, 1f)
     }
 
-    // --- PRIMITIVE DRAW HELPERS ---
-
     private fun drawBox(
         x: Float, y: Float, z: Float,
         sx: Float, sy: Float, sz: Float,
@@ -1818,8 +1793,6 @@ class Kampala3DRenderer(
         GLES20.glDrawArrays(GLES20.GL_TRIANGLES, 0, mesh.vertexCount)
         GLES20.glBindBuffer(GLES20.GL_ARRAY_BUFFER, 0)
     }
-
-    // --- SMART ASSET SCANNER & LOW-RAM TEXTURE LOADER ---
 
     private fun indexAssets() {
         val list = try {
@@ -2093,8 +2066,6 @@ class Kampala3DRenderer(
         return ids[0]
     }
 
-    // --- 3D MESH BUILDERS ---
-
     private fun uploadVbo(data: FloatArray): Mesh3D {
         val buf = ByteBuffer.allocateDirect(data.size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer()
         buf.put(data).position(0)
@@ -2245,8 +2216,6 @@ class Kampala3DRenderer(
         )
     )
 
-    // --- GLSL ES 1.00 SHADERS ---
-
     private fun createShaderProgram(): Int {
         val vSrc = """
             uniform mat4 uMvpMatrix;
@@ -2303,6 +2272,4 @@ class Kampala3DRenderer(
         return shader
     }
 }
-
-
-Once uploaded + committed, check **Actions** on GitHub for your new **`KampalaDash-APK`**!
+```
